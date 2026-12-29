@@ -1,0 +1,38 @@
+{
+  "name": "forecastlab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "check": "tsc --noEmit",
+    "build": "npm run check && vite build && node scripts/offline.mjs",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "test": "vitest run tests",
+    "test:e2e": "playwright test",
+    "verify": "npm test && npm run build && npm run test:e2e",
+    "windows": "npm run build && powershell.exe -NoProfile -File scripts/windows.ps1"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "6.0.0",
+    "idb": "8.0.4",
+    "lucide-react": "1.96.0",
+    "papaparse": "5.7.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "^24.0.0",
+    "@types/papaparse": "5.5.3",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "fake-indexeddb": "6.2.9",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}
