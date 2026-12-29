@@ -1,5 +1,5 @@
-const assets = ["THIRD_PARTY_NOTICES.txt","assets/index-C0xFxlpe.js","assets/index-DzYh3u4X.css","assets/manrope-latin-wght-normal-DJf-PKTH.woff2","icon-192.png","icon-512.png","index.html","manifest.webmanifest","mark.svg"]
-const version = 'debac7707bab6fbb7c31'
+const assets = ["THIRD_PARTY_NOTICES.txt","assets/index-CmeRkOQW.js","assets/index-D_lA4Jtu.css","assets/manrope-latin-wght-normal-DJf-PKTH.woff2","icon-192.png","icon-512.png","index.html","manifest.webmanifest","mark.svg"]
+const version = 'fce6fbe8ab7b3b5eabb0'
 // assets and version are filled by scripts/offline.mjs
 const base = self.registration.scope
 const prefix = 'forecastlab-shell:' + base + ':'
