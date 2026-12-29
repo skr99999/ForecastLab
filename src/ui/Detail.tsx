@@ -7,7 +7,7 @@ import { author, awaitingResponse, byAuthor, canPredict, cutoff, hidden, isBinar
 import { brier, pairOf } from '../core/metrics'
 import { practiceEvidence, practiceId } from '../demo'
 import { ConfirmAction, HumanForm, ModelDialog, PromptDialog, ResolveDialog, ReviewDialog } from './Forms'
-import { Links, Modal, PanelTitle, exactPct, score, Segments, signed, stamp, State, Submit, tone, useLab, useSubmit, zone } from './shared'
+import { Links, Modal, PanelTitle, exactPct, recordTime, score, Segments, signed, stamp, State, Submit, tone, useLab, useSubmit, zone } from './shared'
 import { HistoryPlot } from './Plots'
 
 type DialogKind = 'prompt' | 'model' | 'revision' | 'response' | 'keep' | 'reveal' | 'lock' | 'resolve' | 'cancel' | 'review'
@@ -71,7 +71,7 @@ function EvidenceGrid({ q }: { q: Question }) {
         <small>{stamp(e.at)} · {e.type === 'human' ? humanPhase[e.phase] : '模型判断'}</small>
         <Evidence e={e}/>
         {resolved && isBinary(resolved.result) && <small className="annotation">
-          {e.at >= cutoff(q) ? '结果已知后记录 · 不计分' : '此版本 Brier ' + score(brier(e.p, resolved.result === 'yes' ? 1 : 0))}
+          {e.at >= cutoff(q) ? '结果已知后记录 · 不计分' : '此版本 Brier ' + score(brier(e.p, resolved.result === 'yes' ? 1 : 0), 4)}
         </small>}
       </article>
     })}</div>
@@ -102,9 +102,9 @@ function Timeline({ q }: { q: Question }) {
     <History/></PanelTitle>
     {entries.filter(isForecast).length > byAuthor(entries).size && <HistoryPlot entries={entries}/>}
     <ol>{entries.toReversed().map((e, i) =>
-      <li key={entries.length - i}><time dateTime={new Date(e.at).toISOString()} title={new Date(e.at).toISOString()}>{stamp(e.at)}</time>
+      <li key={entries.length - i}><time dateTime={new Date(e.at).toISOString()} title={new Date(e.at).toISOString()}>{recordTime(e.at)}</time>
         <div><EntryInfo e={e} q={q}/></div></li>)}
-      <li><time>{stamp(q.at)}</time><b>创建问题，固定核验标准</b></li>
+      <li><time>{recordTime(q.at)}</time><b>创建问题，固定核验标准</b></li>
     </ol>
   </section>
 }
@@ -140,10 +140,13 @@ function DecisionStrip({ q, open }: { q: Question, open: Open }) {
     <p className="verbatim">{r.note}</p><Links links={r.links}/>
     {r.knownAt !== null && <p className="warning">结果在 {stamp(r.knownAt)} 已知。该时刻起的判断保留但不计分。</p>}
     {pair && <div className="gain-strip">
-      <div><small>揭示前</small><b>{exactPct(pair.before.p)}</b> · {score(pair.prior)}</div><ArrowRight/>
-      <div><small>首次决定</small><b>{exactPct(pair.after.p)}</b> · {score(pair.post)}</div>
-      <div><small>本题 Brier 改善</small><b className={tone(pair.gain)}>{signed(pair.gain, 3)}</b></div>
+      <div><small>揭示前</small><b>{exactPct(pair.before.p)}</b> · {score(pair.prior, 4)}</div><ArrowRight/>
+      <div><small>首次决定</small><b>{exactPct(pair.after.p)}</b> · {score(pair.post, 4)}</div>
+      <div><small>本题 Brier 改善</small><b className={tone(pair.gain)}>{signed(pair.gain, 4)}</b></div>
     </div>}
+    {pair && <div className="decision-note"><b>{pair.gain === 0 ? '当时为什么保留' : '当时为什么修订'}</b>
+      {pair.after.influences.length > 0 && <small>参考 {pair.after.influences.join('、')}</small>}
+      <p className="verbatim">{pair.after.reason}</p></div>}
     {!pair && <p className="muted">{isBinary(r.result)
       ? '没有完整有效的盲测前后记录，本题不纳入 AI 改善统计。' : '本题不参与任何评分。'}</p>}
   </section>

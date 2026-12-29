@@ -73,6 +73,9 @@ input[type=range]::-moz-range-thumb { background: var(--accent); width: 16px; he
 .gain-strip small { display: block; margin-bottom: 5px; }
 .gain-strip > div:last-child { margin-left: auto; }
 .gain-strip > svg { color: var(--muted); }
+.decision-note { margin-top: 16px; font-size: 13px; }
+.decision-note small { margin-left: 12px; }
+.decision-note p { margin-top: 4px; color: var(--sub); }
 .result p:not(:first-of-type) { margin-top: 12px; }
 .rule { padding: 17px; border-radius: 12px; background: #f5f8f7; }
 .rule p { color: var(--sub); margin: 6px 0; white-space: pre-wrap; }

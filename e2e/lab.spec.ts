@@ -205,7 +205,7 @@ test('合成练习在内存中完整走完，模拟时间不会进入本机日�
   await button(page, '查看模拟核验材料').click()
   await expect(page.locator('.callout')).toContainText('486')
   await button(page, '确认模拟结果 · 未发生').click()
-  await expect(page.locator('.gain-strip')).toContainText('+0.053')
+  await expect(page.locator('.gain-strip')).toContainText('+0.0525')
   await page.goto('/#/log')
   await expect(page.locator('.empty')).toBeVisible()
 })

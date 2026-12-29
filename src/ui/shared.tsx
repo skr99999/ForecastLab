@@ -22,7 +22,7 @@ export const pct = (p: number | null) => p === null ? '—' : rounded(p, 1) + '%
 export const exactPct = (p: number) => String(p) + '%'
 export const signed = (n: number | null, digits = 1) => n === null ? '—'
   : (rounded(n, digits) > 0 ? '+' : '') + rounded(n, digits).toFixed(digits)
-export const score = (n: number | null) => n === null ? '—' : rounded(n, 3).toFixed(3)
+export const score = (n: number | null, digits = 3) => n === null ? '—' : rounded(n, digits).toFixed(digits)
 export const tone = (n: number | null) => !n ? '' : n > 0 ? 'good' : 'bad'
 export const pad = (v: number) => String(v).padStart(2, '0')
 export const date = (t: number) => {
@@ -34,6 +34,7 @@ export const time = (t: number) => {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 export const stamp = (t: number) => date(t) + ' ' + time(t)
+export const recordTime = (t: number) => stamp(t) + ':' + pad(new Date(t).getSeconds())
 export const localTime = (t: number) => date(t).replaceAll('.', '-') + 'T' + time(t)
 export const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
 export function fromLocal(v: string) {
