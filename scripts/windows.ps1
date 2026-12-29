@@ -20,7 +20,7 @@ Copy-Item -LiteralPath 'dist' -Destination (Join-Path $stage 'www') -Recurse
 New-Item -ItemType Directory -Path 'release' -Force | Out-Null
 $archive = 'release\ForecastLab-win-x64.zip'
 Compress-Archive -LiteralPath $stage -DestinationPath $archive -Force
-Expand-Archive -LiteralPath $archive -DestinationPath 'release' -Force
+Copy-Item -LiteralPath $stage -Destination 'release' -Recurse -Force
 $expectedParent = (Resolve-Path -LiteralPath 'desktop\obj').Path
 if ((Split-Path -Parent (Resolve-Path -LiteralPath $work).Path) -eq $expectedParent) {
     Remove-Item -LiteralPath $work -Recurse -Force
