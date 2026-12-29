@@ -25,4 +25,11 @@ $expectedParent = (Resolve-Path -LiteralPath 'desktop\obj').Path
 if ((Split-Path -Parent (Resolve-Path -LiteralPath $work).Path) -eq $expectedParent) {
     Remove-Item -LiteralPath $work -Recurse -Force
 }
-Get-FileHash -LiteralPath $archive -Algorithm SHA256
+# Some npm shells launch Windows PowerShell without Get-FileHash on the module path.
+$sha = [System.Security.Cryptography.SHA256]::Create()
+try {
+    $digest = $sha.ComputeHash([IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $archive).Path))
+    $line = [BitConverter]::ToString($digest).Replace('-', '').ToLowerInvariant() + '  ForecastLab-win-x64.zip'
+    [IO.File]::WriteAllText((Join-Path $PWD 'release\SHA256SUMS.txt'), $line + "`n", [Text.Encoding]::ASCII)
+    $line
+} finally { $sha.Dispose() }

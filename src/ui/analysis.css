@@ -53,7 +53,11 @@ th button[aria-expanded=true] > svg { transform: rotate(90deg); }
 .pair-row > span { display: flex; gap: 12px; align-items: center; justify-content: end; }
 .pair-row > span svg { width: 15px; color: var(--muted); }
 .compare .panel .toolbar { margin: 15px 0; }
-.subrows, .review-tags { border-top: 1px solid var(--line); padding-top: 17px; margin-top: 17px; }
+.subrows { border-top: 1px solid var(--line); padding-top: 17px; margin-top: 17px; }
+.compare .review-tags { gap: 7px; }
+.review-tags button.tag { margin: 0; padding: 8px 11px; white-space: normal; background: #f1f5f4; color: var(--sub); }
+.review-tags button.tag:hover { background: #e1f2ea; }
+.review-tags button.tag[aria-pressed=true] { background: var(--accent); color: white; }
 .storage { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 .storage > div { flex: 1 1 240px; }
 .storage p { color: var(--sub); margin: 4px 0; }

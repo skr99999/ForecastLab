@@ -53,8 +53,8 @@
   :root { --side: 0px; }
   .sidebar { display: none; }
   .mobile-header, .mobile-tabs {
-    display: flex; width: 100%; align-items: center; z-index: 3; background: rgb(255 255 255 / .96);
-    backdrop-filter: blur(12px); padding: 9px 17px; left: 0; right: 0;
+    display: flex; width: 100%; align-items: center; z-index: 3; background: white;
+    padding: 9px 17px; left: 0; right: 0;
   }
   .mobile-header { border-bottom: 1px solid var(--border); justify-content: space-between; position: sticky; top: 0; padding-top: max(env(safe-area-inset-top),9px); }
   .mobile-header .logo { font-size: 19px; gap: 8px; }

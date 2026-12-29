@@ -1,4 +1,4 @@
-import { useId, useRef, useState, useEffect } from 'react'
+import { useId, useRef, useState, useEffect, type PointerEvent } from 'react'
 import { author, isForecast, SELF, type Entry } from '../core/journal'
 import { groups, mean, type Bucket, type Score } from '../core/metrics'
 import { date, pct, score, stamp } from './shared'
@@ -62,6 +62,10 @@ export function TrendPlot({ data }: { data: Score[] }) {
   const index = Math.min(focus ?? n - 1, n - 1)
   const current = points[index]
   const step = Math.max(1, Math.ceil(n / (width < 400 ? 3 : 6)))
+  function focusPoint(e: PointerEvent<SVGSVGElement>) {
+    const fraction = (e.clientX - e.currentTarget.getBoundingClientRect().left - 38) / (width - 60)
+    setFocus(Math.max(0, Math.min(n - 1, Math.round(fraction * (n - 1)))))
+  }
   return <div className="plot trend" ref={ref}>
     {current ? <>
       <div className="chart-key"><span><i/>滚动 Brier</span><small>{date(current.s.resolvedAt)}　<b>{score(current.avg)}</b></small></div>
@@ -73,7 +77,7 @@ export function TrendPlot({ data }: { data: Score[] }) {
             setFocus(Math.max(0, Math.min(n - 1, index + (e.key === 'ArrowLeft' ? -1 : 1))))
           }
         }}
-        onPointerMove={e => setFocus(Math.max(0, Math.min(n - 1, Math.round((e.clientX - e.currentTarget.getBoundingClientRect().left - 38) / (width - 60) * (n - 1)))))}
+        onPointerDown={focusPoint} onPointerMove={focusPoint}
         onPointerLeave={e => { if (e.pointerType === 'mouse') setFocus(undefined) }}>
         <defs><linearGradient id={fill} x1="0" x2="0" y1="0" y2="1">
           <stop offset="0%" stopColor="#26b689" stopOpacity=".24"/><stop offset="100%" stopColor="#26b689" stopOpacity=".01"/>

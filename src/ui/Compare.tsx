@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, Bot, ChevronRight, CircleHelp, Equal, Lightbulb, TrendingDown, TrendingUp } from 'lucide-react'
+import { ArrowRight, ChevronRight, CircleHelp, Equal, Lightbulb, TrendingDown, TrendingUp } from 'lucide-react'
 import { isBinary, mine, resolutionOf, type Question } from '../core/journal'
 import { groups, impact, modelComparisons, pairs, type Pair } from '../core/metrics'
 import { NoScores } from './Stats'
@@ -52,9 +52,14 @@ function MatchedModels({ questions, data }: { questions: Question[], data: Pair[
 function PairsTable({ data }: { data: Pair[] }) {
   const [filter, setFilter] = useState('全部')
   const [model, setModel] = useState('')
+  const [cause, setCause] = useState('')
   const { go } = useLab()
-  const shown = data.filter(x => (filter === '全部' || (x.gain > 0 ? '改善' : x.gain < 0 ? '变差' : '不变') === filter)
-    && (!model || x.after.influences.includes(model)))
+  const rows = data.map(pair => ({
+    ...pair, tags: [...new Set(pair.q.entries.flatMap(e => e.type === 'review' ? e.tags : []))],
+  }))
+  const causes = groups(rows.flatMap(x => x.tags), tag => tag).sort((a, b) => b[1].length - a[1].length)
+  const shown = rows.filter(x => (filter === '全部' || (x.gain > 0 ? '改善' : x.gain < 0 ? '变差' : '不变') === filter)
+    && (!model || x.after.influences.includes(model)) && (!cause || x.tags.includes(cause)))
     .sort((a, b) => Math.abs(b.gain) - Math.abs(a.gain))
   const named = [...new Set(data.flatMap(x => x.after.influences))]
   const effect = impact(shown)
@@ -62,14 +67,23 @@ function PairsTable({ data }: { data: Pair[] }) {
     <PanelTitle title="逐题复盘" hint="按分差绝对值排序。点击题目，回看当时的模型依据和你的理由。">
       <Segments values={['全部', '改善', '不变', '变差']} value={filter} change={setFilter}/>
     </PanelTitle>
+    {causes.length > 0 && <div className="review-tags" role="group" aria-label="按复盘标记的分歧原因筛选">
+      <small>分歧原因</small>
+      <button className="tag" aria-pressed={!cause} onClick={() => setCause('')}>不限</button>
+      {causes.map(([tag, list]) => <button key={tag} className="tag" aria-pressed={tag === cause}
+        onClick={() => setCause(tag === cause ? '' : tag)}>{tag} · {list.length} 题</button>)}
+    </div>}
     <div className="toolbar">
       <Select label="按标记参考的模型筛选" value={model} onChange={setModel} options={named} all="全部参考记录"/>
-      <small>{shown.length} 题 · 平均改善 {signed(effect.gain, 3)}{model ? ' · 仅统计你主动勾选的模型，同题可多选' : ''}</small>
+      <small role="status">筛选后 {shown.length} 题 · 平均改善 {signed(effect.gain, 3)}{model ? ' · 仅统计你主动勾选的模型，同题可多选' : ''}</small>
     </div>
+    {cause && <p className="muted">「{cause}」中改善 {effect.better} 题，保留 {effect.kept} 题，变差 {effect.worse} 题。原因由你事后标记，同一原因每题只计一次。</p>}
+    {!shown.length && <p className="muted">这些条件下没有记录，试着放宽筛选。</p>}
     <div className="pair-list">{shown.map(x =>
       <button key={x.q.id} className="pair-row" onClick={() => go('q/' + x.q.id)}>
         <div className="q-main"><strong>{x.q.title}</strong>
-          <small>{x.q.topic} · {x.y ? '已发生' : '未发生'} · {x.after.influences.length ? '参考 ' + x.after.influences.join('、') : '未标记参考模型'}</small></div>
+          <small>{x.q.topic} · {x.y ? '已发生' : '未发生'} · {x.after.influences.length ? '参考 ' + x.after.influences.join('、') : '未标记参考模型'}
+            {x.tags.length > 0 && ' · ' + x.tags.join('、')}</small></div>
         <span>{exactPct(x.before.p)} <ArrowRight/> {exactPct(x.after.p)}</span>
         <b className={tone(x.gain)}>{signed(x.gain, 3)}</b><ChevronRight/>
       </button>)}</div>
@@ -86,19 +100,16 @@ export function Compare() {
     return r && isBinary(r.result)
   })
   const seen = settled.filter(q => mine(q)[0]?.phase === 'seen').length
-  const tags = groups(filtered.flatMap(q => q.entries.flatMap(e => e.type === 'review' ? e.tags : [])), item => item)
-    .sort((a, b) => b[1].length - a[1].length)
   return <div className="page compare">
     <PageHeader title="人机对照" subtitle="看过 AI 的依据后，改变判断有帮助吗？">
       <Select label="筛选主题" options={topics(questions)} value={topic} onChange={setTopic} all="全部主题"/>
     </PageHeader>
     {data.length ? <Effects data={data}/> : <NoScores compare/>}
     <MatchedModels questions={filtered} data={data}/>
-    {data.length > 0 && <PairsTable data={data}/>}
+    {data.length > 0 && <PairsTable key={topic} data={data}/>}
     {settled.length > 0 && <section className="panel">
       <PanelTitle title="哪些题没有纳入前后比较？"><More to="help">了解规则</More></PanelTitle>
       <p className="muted">共 {settled.length} 题结果明确，其中 {seen} 题在首判前已看过模型，{settled.length - data.length - seen} 题缺少有效的独立判断、揭示或首次决定。这些题不会被当作“没有改善”。</p>
-      {tags.length > 0 && <div className="review-tags"><Bot/>复盘中记录的分歧原因 {tags.map(([tag, list]) => <span className="tag" key={tag}>{tag} · {list.length}</span>)}</div>}
     </section>}
   </div>
 }
