@@ -90,13 +90,9 @@ Get-FileHash -LiteralPath 'release\ForecastLab-win-x64.zip' -Algorithm SHA256
 Get-Content -LiteralPath 'release\SHA256SUMS.txt'
 ```
 
-[发布的 Windows x64 压缩包](https://github.com/skr99999/ForecastLab/releases/download/v1.0.0/ForecastLab-win-x64.zip)为 478,134 字节，17 个文件逐一与展开的运行目录核对一致。该次发布的 SHA-256 为
+下载[发布的 Windows x64 压缩包](https://github.com/skr99999/ForecastLab/releases/download/v1.0.0/ForecastLab-win-x64.zip)后，计算 ZIP 的 SHA-256，与[同次发布的 SHA256SUMS.txt](https://github.com/skr99999/ForecastLab/releases/download/v1.0.0/SHA256SUMS.txt)对照。校验值不能替代代码签名，本版本没有签名。
 
-```text
-f8d8b959434346224ed528240834db53b27552ed4c9d764bf698f26d1083b4a9  ForecastLab-win-x64.zip
-```
-
-重新打包时文件时间等元数据可能改变哈希。校验下载文件请使用同一次发布的校验值。校验值不能替代代码签名，本版本没有签名。
+从 Git 仓库构建时，.NET 会把当前提交号写入可执行文件的产品版本。复核源码与发布包时应先检出同一标签，再比较解压后的 17 个应用文件。重新打包时即使内部文件内容相同，归档时间等元数据也可能改变 ZIP 的哈希。
 
 实际启动 Windows 程序，在隔离的 WebView2 用户目录创建一条 71% 的合成判断，经系统保存对话框导出 JSON 并核对，关闭后重新打开。升级到本版后仍能读出原始概率。另核对合成题 82% → 87% 的改善为 +0.0155，「时间估计」筛选返回 3 题。未接触使用者的默认应用数据目录。
 
